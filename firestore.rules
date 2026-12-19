@@ -1,0 +1,52 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function getStaffRole() {
+      return get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.role;
+    }
+
+    function isStaff() {
+      return isSignedIn() && exists(/databases/$(database)/documents/staff/$(request.auth.uid))
+        && getStaffRole() in ['owner', 'admin', 'reviewer'];
+    }
+
+    function isOwner() {
+      return isSignedIn() && exists(/databases/$(database)/documents/staff/$(request.auth.uid))
+        && getStaffRole() == 'owner';
+    }
+
+    // Staff role documents: readable by self or owner, writable only by owner
+    match /staff/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isOwner());
+      allow write: if isOwner();
+    }
+
+    // Applications: applicants create & read their own; staff read & update status
+    match /applications/{appId} {
+      allow create: if isSignedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending';
+      allow read: if isSignedIn() && (resource.data.uid == request.auth.uid || isStaff());
+      allow update: if isStaff();
+      allow delete: if isOwner();
+    }
+
+    // Audit logs: appendable by signed-in users, readable only by staff
+    match /logs/{logId} {
+      allow create: if isSignedIn();
+      allow read: if isStaff();
+      allow update, delete: if false;
+    }
+
+    // Public settings (announcement banner)
+    match /settings/{settingId} {
+      allow read: if true;
+      allow write: if isStaff();
+    }
+  }
+}
