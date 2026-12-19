@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DPOC | ENTRANCE ADMISSION</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    .hidden { display: none !important; }
+    #bootError {
+      display: none;
+      margin: 12px;
+      padding: 12px;
+      border: 1px solid #ef4444;
+      background: #450a0a;
+      color: #fecaca;
+      font-family: monospace;
+      font-size: 13px;
+      border-radius: 6px;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <div id="bootError" role="alert"></div>
+
+  <header class="topbar">
+    <div class="brand">DPOC | ENTRANCE ADMISSION</div>
+    <nav class="nav-actions">
+      <button type="button" id="navExamBtn" data-action="exam">Entrance Exam</button>
+      <button type="button" id="navStatusBtn" data-action="status">Application Status</button>
+      <button type="button" id="navStaffBtn" data-action="staff" class="hidden">Staff Console</button>
+      <button type="button" id="signInBtn" data-action="signin">Sign In</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section id="homeSection">
+      <div id="bannerText">CLASSIFIED INTAKE PORTAL</div>
+      <button type="button" id="startExamBtn" data-action="exam">Start Entrance Exam</button>
+      <button type="button" id="checkStatusBtn" data-action="status">Check My Status</button>
+    </section>
+
+    <section id="examSection" class="hidden">
+      <h2>25-Question Entrance Exam</h2>
+      <div id="examContainer"></div>
+      <button type="button" id="submitExamBtn">Submit Exam</button>
+      <div id="examResult"></div>
+    </section>
+
+    <section id="statusSection" class="hidden">
+      <h2>Application Status</h2>
+      <div id="statusContainer">Sign in to check your application status.</div>
+    </section>
+
+    <section id="staffSection" class="hidden">
+      <h2>Staff Console</h2>
+      <div id="staffContainer"></div>
+    </section>
+  </main>
+
+  <div id="authModal" class="hidden" aria-modal="true" role="dialog">
+    <div class="modal-card">
+      <button type="button" id="closeAuthBtn" aria-label="Close">✕</button>
+      <h3>Sign In / Register</h3>
+      <form id="authForm">
+        <input type="email" id="authEmail" placeholder="Email" required autocomplete="email" />
+        <input type="password" id="authPassword" placeholder="Password" required autocomplete="current-password" />
+        <div class="modal-actions">
+          <button type="submit" id="authSubmitBtn">Sign In</button>
+          <button type="button" id="authRegisterBtn">Register Applicant</button>
+        </div>
+      </form>
+      <div id="authMessage"></div>
+      <button type="button" id="signOutBtn" class="hidden">Sign Out</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const showBootError = (msg) => {
+        const el = document.getElementById("bootError");
+        if (!el) return;
+        el.style.display = "block";
+        el.textContent = msg;
+      };
+      window.addEventListener("error", (e) => {
+        showBootError(`Error: ${e.message || "Script load failed"} (${e.filename || "inline"})`);
+      });
+      window.addEventListener("unhandledrejection", (e) => {
+        const reason = e.reason?.message || String(e.reason || "Unhandled promise rejection");
+        showBootError(`Async error: ${reason}`);
+      });
+    })();
+  </script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
